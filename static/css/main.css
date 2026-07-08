@@ -1,0 +1,6 @@
+body { background-color: #f5f6fa; font-family: Tahoma, sans-serif; }
+        .navbar-brand { font-weight: bold; }
+        .priority-High { border-right: 5px solid #dc3545; }
+        .priority-Medium { border-right: 5px solid #fd7e14; }
+        .priority-Low { border-right: 5px solid #198754; }
+        .task-card.completed { opacity: 0.6; text-decoration: line-through; }
