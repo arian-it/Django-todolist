@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}تسک‌های من{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>تسک‌های من</h3>
+    <a href="{% url 'task_create' %}" class="btn btn-success">+ تسک جدید</a>
+</div>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-auto">
+        <select name="status" class="form-select" onchange="this.form.submit()">
+            <option value="">همه وضعیت‌ها</option>
+            <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>انجام‌نشده</option>
+            <option value="done" {% if status_filter == 'done' %}selected{% endif %}>انجام‌شده</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <select name="priority" class="form-select" onchange="this.form.submit()">
+            <option value="">همه اولویت‌ها</option>
+            <option value="High" {% if priority_filter == 'High' %}selected{% endif %}>زیاد</option>
+            <option value="Medium" {% if priority_filter == 'Medium' %}selected{% endif %}>متوسط</option>
+            <option value="Low" {% if priority_filter == 'Low' %}selected{% endif %}>کم</option>
+        </select>
+    </div>
+</form>
+
+{% if tasks %}
+    <div class="row row-cols-1 row-cols-md-2 g-3">
+        {% for task in tasks %}
+        <div class="col">
+            <div class="card shadow-sm task-card priority-{{ task.priority }} {% if task.is_completed %}completed{% endif %}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <h5 class="card-title">{{ task.title }}</h5>
+                        <span class="badge {% if task.priority == 'High' %}bg-danger{% elif task.priority == 'Medium' %}bg-warning text-dark{% else %}bg-success{% endif %}">
+                            {{ task.get_priority_display }}
+                        </span>
+                    </div>
+                    {% if task.description %}
+                        <p class="card-text text-muted">{{ task.description }}</p>
+                    {% endif %}
+                    <p class="card-text mb-1">
+                        <small class="text-muted">
+                            {% if task.due_date %}📅 مهلت: {{ task.due_date }}{% else %}بدون تاریخ سررسید{% endif %}
+                        </small>
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <form method="post" action="{% url 'task_toggle_complete' task.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm {% if task.is_completed %}btn-outline-secondary{% else %}btn-outline-primary{% endif %}">
+                                {% if task.is_completed %}برگردان به انجام‌نشده{% else %}✔ انجام شد{% endif %}
+                            </button>
+                        </form>
+                        <div>
+                            <a href="{% url 'task_update' task.pk %}" class="btn btn-sm btn-outline-warning">ویرایش</a>
+                            <a href="{% url 'task_delete' task.pk %}" class="btn btn-sm btn-outline-danger">حذف</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info">هنوز تسکی ثبت نکرده‌اید. از دکمه «+ تسک جدید» شروع کنید.</div>
+{% endif %}
+
+{% endblock %}
